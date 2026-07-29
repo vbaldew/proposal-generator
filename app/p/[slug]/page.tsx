@@ -5,6 +5,8 @@ import {
 } from "@/lib/proposals/public";
 import { ProposalSectionView } from "./proposal-sections";
 import { SignatureCapture } from "@/components/public/signature-capture";
+import { PaymentPrompt } from "@/components/public/payment-prompt";
+import { PaymentStatusPoller } from "@/components/public/payment-status-poller";
 
 export const dynamic = "force-dynamic";
 
@@ -116,7 +118,32 @@ export default async function PublicProposalPage({
             </div>
           </section>
         )}
+
+        {proposal.status === "signed" && proposal.slug && (
+          <PaymentPrompt
+            slug={proposal.slug}
+            label={`Pay ${depositAmount ? "deposit" : "in full"} — ${formatMoney(
+              depositAmount ?? total,
+              proposal.currency,
+            )}`}
+          />
+        )}
+
+        {proposal.status === "paid" && (
+          <section className="border-t border-neutral-200 py-10 text-center">
+            <p className="text-lg font-medium text-neutral-900">
+              Payment received — thank you!
+            </p>
+          </section>
+        )}
       </div>
+
+      {proposal.slug && (
+        <PaymentStatusPoller
+          slug={proposal.slug}
+          currentStatus={proposal.status}
+        />
+      )}
     </div>
   );
 }
