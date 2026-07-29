@@ -1,3 +1,5 @@
+import type { ProposalSection } from "./schema";
+
 export type ProposalStatus = "draft" | "published" | "signed" | "paid";
 
 export interface ProposalRow {
@@ -8,7 +10,7 @@ export interface ProposalRow {
   client_name: string | null;
   client_email: string | null;
   status: ProposalStatus;
-  content: unknown;
+  content: ProposalSection[];
   total_amount: number | null;
   currency: string;
   deposit_percent: number | null;
