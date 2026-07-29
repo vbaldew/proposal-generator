@@ -35,3 +35,26 @@ export async function getPublicProposalBySlug(
 
   return proposal ?? null;
 }
+
+export interface PublicSignature {
+  signer_name: string;
+  signature_type: "typed" | "drawn";
+  signature_data: string;
+  signed_at: string;
+}
+
+export async function getProposalSignature(
+  proposalId: string,
+): Promise<PublicSignature | null> {
+  const supabase = createServiceClient();
+
+  const { data: signature } = await supabase
+    .from("proposal_signatures")
+    .select("signer_name, signature_type, signature_data, signed_at")
+    .eq("proposal_id", proposalId)
+    .order("signed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<PublicSignature>();
+
+  return signature ?? null;
+}

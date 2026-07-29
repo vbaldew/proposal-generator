@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
-import { getPublicProposalBySlug } from "@/lib/proposals/public";
+import {
+  getProposalSignature,
+  getPublicProposalBySlug,
+} from "@/lib/proposals/public";
 import { ProposalSectionView } from "./proposal-sections";
+import { SignatureCapture } from "@/components/public/signature-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +40,11 @@ export default async function PublicProposalPage({
   const sortedSections = [...proposal.content].sort(
     (a, b) => a.order - b.order,
   );
+
+  const signature =
+    proposal.status !== "published"
+      ? await getProposalSignature(proposal.id)
+      : null;
 
   const total = proposal.total_amount ?? 0;
   const depositAmount = proposal.deposit_percent
@@ -74,6 +83,39 @@ export default async function PublicProposalPage({
             </p>
           </div>
         </section>
+
+        {proposal.status === "published" && proposal.slug && (
+          <SignatureCapture slug={proposal.slug} />
+        )}
+
+        {signature && (
+          <section className="border-t border-neutral-200 py-10">
+            <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-6">
+              <p className="text-sm font-medium text-neutral-500">
+                Signed by
+              </p>
+              {signature.signature_type === "drawn" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={signature.signature_data}
+                  alt={`Signature of ${signature.signer_name}`}
+                  className="mt-2 h-20"
+                />
+              ) : (
+                <p
+                  className="mt-2 text-3xl text-neutral-800"
+                  style={{ fontFamily: "'Brush Script MT', cursive" }}
+                >
+                  {signature.signature_data}
+                </p>
+              )}
+              <p className="mt-2 text-sm text-neutral-600">
+                {signature.signer_name} &middot;{" "}
+                {new Date(signature.signed_at).toLocaleString()}
+              </p>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
