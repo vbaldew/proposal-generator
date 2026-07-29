@@ -45,7 +45,7 @@ export function ProposalSectionView({
           <h1 className="text-4xl font-semibold text-neutral-900">
             {section.content.projectTitle}
           </h1>
-          <div className="mt-6 flex justify-center gap-12 text-sm text-neutral-500">
+          <div className="mt-6 flex flex-wrap justify-center gap-x-12 gap-y-4 text-sm text-neutral-500">
             <div>
               <p className="font-medium text-neutral-400">Prepared for</p>
               <p className="mt-1 text-neutral-800">

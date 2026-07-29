@@ -7,6 +7,7 @@ import { ProposalSectionView } from "./proposal-sections";
 import { SignatureCapture } from "@/components/public/signature-capture";
 import { PaymentPrompt } from "@/components/public/payment-prompt";
 import { PaymentStatusPoller } from "@/components/public/payment-status-poller";
+import { SuccessCelebration } from "@/components/public/success-celebration";
 
 export const dynamic = "force-dynamic";
 
@@ -130,10 +131,8 @@ export default async function PublicProposalPage({
         )}
 
         {proposal.status === "paid" && (
-          <section className="border-t border-neutral-200 py-10 text-center">
-            <p className="text-lg font-medium text-neutral-900">
-              Payment received — thank you!
-            </p>
+          <section className="border-t border-neutral-200 py-14">
+            <SuccessCelebration />
           </section>
         )}
       </div>

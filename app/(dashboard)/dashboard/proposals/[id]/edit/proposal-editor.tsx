@@ -125,7 +125,7 @@ export function ProposalEditor({
             }
           />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-neutral-700">
               Client name
@@ -152,7 +152,7 @@ export function ProposalEditor({
             />
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label className="block text-sm font-medium text-neutral-700">
               Total amount
@@ -309,7 +309,7 @@ function SectionEditor({
                 onChange({ ...section.content, tagline: e.target.value })
               }
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
                 className={fieldClass()}
                 placeholder="Prepared for"
