@@ -32,6 +32,11 @@ export function ProposalEditor({
     "idle" | "saving" | "saved" | "error"
   >("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [publishState, setPublishState] = useState<
+    "idle" | "publishing" | "error"
+  >("idle");
+  const [publishError, setPublishError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   function updateSection(sectionId: string, content: unknown) {
     setProposal((prev) => ({
@@ -70,6 +75,35 @@ export function ProposalEditor({
     }
 
     setSaveState("saved");
+  }
+
+  async function handlePublish() {
+    setPublishState("publishing");
+    setPublishError("");
+
+    const response = await fetch(`/api/proposals/${proposal.id}/publish`, {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      setPublishState("error");
+      setPublishError(body.error ?? "Failed to publish proposal.");
+      return;
+    }
+
+    const { slug } = await response.json();
+    setProposal((p) => ({ ...p, slug, status: "published" }));
+    setPublishState("idle");
+  }
+
+  function handleCopyLink() {
+    if (!proposal.slug) return;
+    navigator.clipboard.writeText(
+      `${window.location.origin}/p/${proposal.slug}`,
+    );
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   const sortedSections = [...proposal.content].sort(
@@ -194,14 +228,36 @@ export function ProposalEditor({
             {saveState === "error" && (
               <span className="text-red-600">{errorMessage}</span>
             )}
+            {publishState === "error" && (
+              <span className="text-red-600">{publishError}</span>
+            )}
           </span>
-          <button
-            onClick={handleSave}
-            disabled={saveState === "saving"}
-            className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
-          >
-            {saveState === "saving" ? "Saving..." : "Save changes"}
-          </button>
+          <div className="flex items-center gap-3">
+            {proposal.slug && (
+              <button
+                onClick={handleCopyLink}
+                className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+              >
+                {copied ? "Copied!" : "Copy client link"}
+              </button>
+            )}
+            <button
+              onClick={handleSave}
+              disabled={saveState === "saving"}
+              className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+            >
+              {saveState === "saving" ? "Saving..." : "Save changes"}
+            </button>
+            {proposal.status === "draft" && (
+              <button
+                onClick={handlePublish}
+                disabled={publishState === "publishing"}
+                className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+              >
+                {publishState === "publishing" ? "Publishing..." : "Publish"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
